@@ -1,0 +1,107 @@
+package Practice;
+
+
+
+
+import java.util.*;
+import java.io.*;
+
+ 
+public class Main {
+
+    // Simple data holder for a student record
+    static class Student {
+        String name;
+        String id;
+        String dept;
+
+        Student(String name, String id, String dept) {
+            this.name = name;
+            this.id = id;
+            this.dept = dept;
+        }
+
+        
+    }
+
+    public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+
+        // 1) Read N
+        if (!sc.hasNextLine()) {
+            System.out.println("No input.");
+            return;
+        }
+        String first = sc.nextLine().trim();
+        int N;
+        try {
+            N = Integer.parseInt(first);
+        } catch (NumberFormatException e) {
+            System.out.println("First line must be an integer (N).");
+            return;
+        }
+
+        // Core data structures required by the problem
+        ArrayList<Student> accepted = new ArrayList<>();  // preserves input order
+        HashSet<String> seenIds = new HashSet<>();        // detects duplicates
+        ArrayList<String> duplicateIds = new ArrayList<>(); // to print dup IDs
+        HashSet<String> departments = new HashSet<>();    // unique depts
+
+        int recordsRead = 0;
+
+        // 2) Read N lines of "name:id:dept"
+        for (int i = 0; i < N && sc.hasNextLine(); i++) {
+            String line = sc.nextLine().trim();
+            recordsRead++;
+
+            // Validate basic format
+            String[] parts = line.split(":");
+            if (parts.length != 3) {
+                System.out.println("Ignoring invalid record (wrong format): " + line);
+                continue;
+            }
+
+            String name = parts[0].trim();
+            String id   = parts[1].trim();
+            String dept = parts[2].trim();
+
+            // Additional minimal validation
+            if (name.isEmpty() || id.isEmpty() || dept.isEmpty()) {
+                System.out.println("Ignoring invalid record (empty fields): " + line);
+                continue;
+            }
+
+            // Check duplicate by studentId using HashSet
+            if (seenIds.contains(id)) {
+                duplicateIds.add(id);
+                continue; // ignore subsequent occurrences
+            }
+
+            // First time seeing this id: accept it
+            seenIds.add(id);
+            accepted.add(new Student(name, id, dept)); // ArrayList preserves the original order
+            departments.add(dept);
+        }
+
+        // --- Output Report ---
+        System.out.println("Total records read: " + recordsRead);
+        System.out.println("Accepted unique students: " + accepted.size());
+        System.out.println("Duplicate IDs ignored: " + duplicateIds);
+
+        // HashSet is unordered; order not guaranteed
+        System.out.println("Unique departments: " + departments);
+        System.out.println();
+
+        System.out.println("Final roster (input order):");
+        for (Student s : accepted) {
+            System.out.println(s);
+        }
+        System.out.println();
+
+       
+
+        sc.close();
+    }
+}
+
+

@@ -1,0 +1,100 @@
+import java.util.*;
+
+public class Main {
+
+    // Simple data holder for a student record
+    static class Student {
+        String name;
+        String id;
+        String dept;
+
+        Student(String name, String id, String dept) {
+            this.name = name;
+            this.id = id;
+            this.dept = dept;
+        }
+
+        @Override
+        public String toString() {
+            return "Student{name='" + name + "', id='" + id + "', dept='" + dept + "'}";
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // 1) Read N
+        if (!sc.hasNextLine()) {
+            System.out.println("No input.");
+            return;
+        }
+
+        String first = sc.nextLine().trim();
+        int N;
+
+        try {
+            N = Integer.parseInt(first);
+        } catch (NumberFormatException e) {
+            System.out.println("First line must be an integer (N).");
+            return;
+        }
+
+        ArrayList<Student> accepted = new ArrayList<>();    // preserves input order
+        HashSet<String> seenIds = new HashSet<>();          // detects duplicates
+        ArrayList<String> duplicateIds = new ArrayList<>(); // list of duplicate IDs
+        Set<String> departments = new LinkedHashSet<>();    // unique departments
+
+        int recordsRead = 0;
+
+        // Read N student records
+        for (int i = 0; i < N && sc.hasNextLine(); i++) {
+            String line = sc.nextLine().trim();
+            recordsRead++;
+
+            if (line.isEmpty()) {
+                System.out.println("Ignoring invalid record (empty line).");
+                continue;
+            }
+
+            String[] parts = line.split(":");
+            if (parts.length != 3) {
+                System.out.println("Ignoring invalid record (wrong format): " + line);
+                continue;
+            }
+
+            String name = parts[0].trim();
+            String id = parts[1].trim();
+            String dept = parts[2].trim();
+
+            if (name.isEmpty() || id.isEmpty() || dept.isEmpty()) {
+                System.out.println("Ignoring invalid record (empty fields): " + line);
+                continue;
+            }
+
+            // Duplicate ID check
+            if (seenIds.contains(id)) {
+                duplicateIds.add(id);
+                continue;
+            }
+
+            seenIds.add(id);
+            accepted.add(new Student(name, id, dept));
+            departments.add(dept);
+        }
+
+        // --- Output ---
+        System.out.println("Total records read: " + recordsRead);
+        System.out.println("Accepted unique students: " + accepted.size());
+        System.out.println("Duplicate IDs ignored: " + (duplicateIds.isEmpty() ? "[]" : duplicateIds));
+        System.out.println("Unique departments: " + departments);
+        System.out.println();
+
+        System.out.println("Final roster (input order):");
+        for (Student s : accepted) {
+            System.out.println(s);
+        }
+        System.out.println();
+
+        sc.close();
+    }
+}
